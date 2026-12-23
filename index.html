@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Reklamsız YouTube PRO — APK endir</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101012;color:#f5f5f6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+main{width:min(100%,480px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.mark{width:48px;height:40px;border-radius:13px;background:#ed3436;display:grid;place-items:center;flex:none}
+.mark:after{content:"";border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid white;margin-left:3px}
+h1{font-size:clamp(20px,5.5vw,26px);line-height:1.2;margin:0;letter-spacing:-.5px}h1 span{color:#f44748}
+.panel{background:#1a1a1e;border:1px solid #303036;border-radius:20px;padding:20px}
+h2{font-size:20px;margin:0 0 8px}p{line-height:1.45;margin:5px 0 15px;color:#bdbdc5;font-size:14px}
+.status{padding:12px;background:#25252a;border-radius:10px;color:#ececf0;font-size:13px;line-height:1.45;margin-bottom:16px}
+.choice{border:1px solid #38383f;border-radius:12px;padding:14px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.choice strong{display:block;font-size:16px}.choice small{color:#a8a8b0;display:block;margin-top:4px;font-size:12px}.choice.recommended{border-color:#eb4142;background:#241d20}
+a.action,button{border:0;border-radius:10px;background:#e4383b;color:white;font-weight:700;font-size:14px;padding:11px 14px;text-decoration:none;cursor:pointer;white-space:nowrap;display:inline-block;touch-action:manipulation}
+a.action[aria-disabled="true"]{background:#35353a;color:#aaa;pointer-events:none;cursor:default}
+a.action:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.primary{width:100%;text-align:center;margin:2px 0 6px;padding:14px!important}
+[hidden]{display:none!important}.meta{font-size:12px;color:#aaa;margin-top:13px}.link{color:#ddd;text-decoration:underline;text-underline-offset:3px}
+footer{text-align:center;font-size:12px;color:#a6a6af;padding-top:18px;line-height:1.5}
+@media(max-width:350px){body{padding:14px 10px}.panel{padding:14px}.choice{padding:11px;gap:6px}a.action{padding:10px}}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="mark" aria-hidden="true"></div><h1>Reklamsız YouTube <span>PRO</span></h1></header>
+<section class="panel">
+<h2>APK endir</h2>
+<p id="version">Son buraxılış yoxlanılır...</p>
+<div class="status" id="device" role="status">Cihaz məlumatı yoxlanılır...</div>
+<a id="primary" class="action primary" hidden>Uyğun APK-nı endir</a>
+<div class="choice" id="card64"><div><strong>64 bit — ARM64</strong><small id="info64">arm64-v8a</small></div><a id="apk64" class="action" aria-disabled="true">Endir</a></div>
+<div class="choice" id="card32"><div><strong>32 bit — ARM32</strong><small id="info32">armeabi-v7a</small></div><a id="apk32" class="action" aria-disabled="true">Endir</a></div>
+<p class="meta" id="feedback" role="status">Yükləmə linkləri hazırlanır...</p>
+<button id="retry" hidden>Yenidən yoxla</button>
+<p class="meta"><a class="link" href="https://github.com/Mrkami777/ReklamsizYouTube-Releases/releases/latest">GitHub buraxılışları</a></p>
+</section>
+<footer>Cihaz məlumatı yalnız bu səhifədə yoxlanılır, saxlanılmır.</footer>
+</main>
+<script>
+"use strict";
+const REPO="Mrkami777/ReklamsizYouTube-Releases";
+const $=id=>document.getElementById(id);
+let result={abi:null,message:"Cihazın arxitekturası dəqiq müəyyən edilmədi. Uyğun versiyanı aşağıdan seçin."};
+let assets={};
+function classify(platform,ua,arch,bitness){
+  const os=String(platform||"").toLowerCase();
+  const text=String(ua||"");
+  const android=os==="android"||/\bandroid\b/i.test(text);
+  if(!android)return {abi:null,message:"Bu səhifə Android cihazları üçündür. APK-nı cihazınıza köçürmək üçün uyğun versiyanı seçə bilərsiniz."};
+  const a=String(arch||"").toLowerCase(),b=String(bitness||"");
+  if((a==="arm"&&b==="64")||/\b(aarch64|arm64)\b/i.test(a+" "+text))return {abi:"arm64-v8a",message:"Brauzer 64 bit ARM məlumatı təqdim etdi. Tövsiyə: ARM64."};
+  if(a==="arm"&&b==="32")return {abi:"armeabi-v7a",message:"Brauzer 32 bit ARM məlumatı təqdim etdi. Android sisteminin ABI-si fərqli ola bilər; hər iki seçim açıqdır."};
+  if(/\b(x86_64|x86|i686|amd64)\b/i.test(a+" "+text))return {abi:null,message:"x86 cihaz məlumatı aşkar edildi. Bu buraxılışın yalnız ARM APK-ları mövcuddur."};
+  return {abi:null,message:"Brauzer dəqiq ABI məlumatı vermədi. 64 bit dəstəkləyən Android cihazında ARM64, yalnız 32 bit cihazda ARM32 seçin."};
+}
+async function readDevice(){
+  const ua=navigator.userAgent||"";
+  let p=navigator.userAgentData?.platform||"";
+  let h={};
+  try{if(navigator.userAgentData?.getHighEntropyValues)h=await navigator.userAgentData.getHighEntropyValues(["architecture","bitness"])}catch{}
+  result=classify(p,ua,h.architecture,h.bitness);
+  $("device").textContent=result.message;
+  render();
+}
+function pickAssets(release){
+  const matches={};
+  for(const a of Array.isArray(release.assets)?release.assets:[]){
+    const m=/^ReklamsizYouTube_PRO_(\d+)_(arm64-v8a|armeabi-v7a)\.apk$/.exec(a.name||"");
+    if(!m)continue;
+    try{
+      const u=new URL(a.browser_download_url);
+      if(u.protocol!=="https:"||u.hostname!=="github.com"||!u.pathname.toLowerCase().startsWith("/"+REPO.toLowerCase()+"/releases/download/")||u.username||u.password)continue;
+      const code=Number(m[1]);
+      if(!Number.isSafeInteger(code)||code<=0)continue;
+      if(!matches[m[2]]||matches[m[2]].code<code)matches[m[2]]={url:u.href,code,size:Number(a.size)||0};
+    }catch{}
+  }
+  return matches;
+}
+function render(){
+  for(const [abi,suffix] of [["arm64-v8a","64"],["armeabi-v7a","32"]]){
+    const a=assets[abi],link=$("apk"+suffix);
+    $("card"+suffix).classList.toggle("recommended",result.abi===abi);
+    if(a){link.href=a.url;link.removeAttribute("aria-disabled");$("info"+suffix).textContent=abi+(a.size>0?" · "+(a.size/1048576).toFixed(1)+" MB":"");}
+    else{link.removeAttribute("href");link.setAttribute("aria-disabled","true");$("info"+suffix).textContent=abi;}
+  }
+  const primary=$("primary"),chosen=assets[result.abi];
+  primary.hidden=!chosen;
+  if(chosen){primary.href=chosen.url;primary.textContent=result.abi==="arm64-v8a"?"Tövsiyə olunan 64 bit APK-nı endir":"Tövsiyə olunan 32 bit APK-nı endir";}
+  else primary.removeAttribute("href");
+}
+async function readRelease(){
+  $("retry").hidden=true;$("feedback").textContent="Son buraxılış yoxlanılır...";
+  assets={};render();
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{headers:{Accept:"application/vnd.github+json"},signal:controller.signal,cache:"no-cache"});
+    if(response.status===404){$("version").textContent="Hələ yayımlanmış APK yoxdur."; $("feedback").textContent="İlk buraxılış yayımlandıqdan sonra APK-lar burada görünəcək."; $("retry").hidden=false;return;}
+    if(!response.ok)throw Error("GitHub API");
+    const data=await response.json();
+    if(data.draft||data.prerelease)throw Error("Not a stable release");
+    assets=pickAssets(data);
+    $("version").textContent="Son buraxılış: "+String(data.tag_name||data.name||"").slice(0,64);
+    $("feedback").textContent=assets["arm64-v8a"]&&assets["armeabi-v7a"]?"İmzalanmış APK-lar GitHub-dan endirilir.":"Bu buraxılışda uyğun APK-ların hamısı mövcud deyil.";
+    render();
+  }catch{$("version").textContent="Buraxılış yoxlanıla bilmədi.";$("feedback").textContent="Yenidən yoxlayın və ya GitHub buraxılışları linkini açın.";$("retry").hidden=false;}
+  finally{clearTimeout(timeout);}
+}
+$("retry").addEventListener("click",readRelease);
+readDevice();readRelease();
+</script>
+</body></html>
